@@ -14,9 +14,6 @@ let
   vk = {
     win = 91; # 左Win
     ctrl = 162; # 左Ctrl
-    alt = 164; # 左Alt
-    shift = 160; # 左Shift
-    tab = 9;
     left = 37;
     up = 38;
     right = 39;
@@ -56,9 +53,8 @@ let
         (remap [ vk.win vk.up ] [ vk.disabled ])
         (remap [ vk.win vk.right ] [ vk.disabled ])
 
-        # Win+Tab をタスクビューではなくウィンドウ切替(Alt+Tab)にする。
-        (remap [ vk.win vk.tab ] [ vk.alt vk.tab ])
-        (remap [ vk.win vk.shift vk.tab ] [ vk.alt vk.shift vk.tab ])
+        # Win+Tab (タスクビュー)は割り当てない。Alt+Tab に割り当てると、切替画面で
+        # 矢印キーを押した瞬間に Win+矢印として扱われ、上の無効化に吸われて効かなかった。
       ];
       appSpecific = [ ];
     };

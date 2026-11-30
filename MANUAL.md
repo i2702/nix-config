@@ -144,8 +144,7 @@ hitoka は ad-hoc 署名なので、ビルドし直すと許可が外れる。�
 
 ## WSL の sshd (:2222) を常時上げておく
 
-Windows 機の WSL へ外から入るための設定。`modules/wezterm.nix` の SSH ドメイン
-(`127.0.0.1:2222`) と `modules/zsh.nix` の `ssh wsl` がこれに乗っている。
+Windows 機の WSL へ外から入るための設定。`modules/zsh.nix` の `ssh wsl` がこれに乗っている。
 
 WSL の distro は Windows を起動しただけでは立ち上がらず、`wsl.exe` のクライアントが
 1つも居なくなると落ちる。SSH で入る使い方は `wsl.exe` を経由しないため、放っておくと
@@ -223,7 +222,7 @@ WSL から Windows の exe を起動する interop は、`wsl.exe` を開いた 
 作る `/run/WSL/<pid>_interop` を通る。起動された exe は **そのソケットを提供した側の
 Windows セッションの中で動く**。
 
-WezTerm は WSL へ SSH (:2222) で入るため `wsl.exe` を経由しない。sshd から生えたシェルが
+SSH (:2222) で WSL へ入る経路は `wsl.exe` を経由しない。sshd から生えたシェルが
 掴めるのは Session 0 のソケットだけで、そこから起動した ControlMyMonitor は exit 0 で
 返るのにモニタを1台も列挙しない(デスクトップが無いため)。これが
 **「`disp-mac` でディスプレイをみつけられない」の正体**で、経路を変えない限り避けられない。

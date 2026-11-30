@@ -59,7 +59,7 @@ nix run home-manager -- switch --flake .#mac   # または .#linux
 │   ├── git.nix  gh.nix  lazygit.nix  forgit.nix
 │   ├── neovim.nix  vim.nix
 │   ├── herdr-app.nix      # Herdr app のキー割り当て・設定・自作 mod
-│   └── ghostty.nix  wezterm.nix
+│   └── ghostty.nix
 └── templates/
     ├── git-config.local.example       # git identity のテンプレート
     ├── aobazuku-config.local.example  # aobazuku の認証情報のテンプレート
@@ -109,7 +109,6 @@ nix run home-manager -- switch --flake .#mac   # または .#linux
 | 技術 | 環境 | 備考 |
 | --- | --- | --- |
 | [Ghostty](https://ghostty.org) | macOS | 本体は GUI アプリ（nix 管理外）、設定のみ配置。`macos-option-as-alt` 有効、ネイティブタブ・split は無効化 |
-| [WezTerm](https://wezterm.org) | WSL | 同じく Windows 側アプリ（nix 管理外）。WSL ドメイン `WSL:Ubuntu` で Ubuntu を起動。設定（Lua）のみ `%USERPROFILE%\.wezterm.lua` へ配置 |
 
 ### CLI ユーティリティ
 | 技術 | 用途 |
@@ -129,7 +128,7 @@ nix run home-manager -- switch --flake .#mac   # または .#linux
 | --- | --- | --- |
 | homeConfiguration | `.#mac` | `.#linux` |
 | ユーザー / ホーム | `ayumi` / `/Users/ayumi` | `m1205062` / `/home/m1205062` |
-| ターミナルエミュレータ | Ghostty | WezTerm（Windows 側アプリから Ubuntu を起動） |
+| ターミナルエミュレータ | Ghostty | —（nix では管理しない） |
 | クリップボード | macOS ネイティブ | `clip.exe` + `nkf`（UTF-8 → Shift-JIS）でラップ |
 | エディタ起動 | `zed` = `Zed.app` 同梱 CLI を直接指定 | `e` = `explorer.exe` |
 | 追加パッケージ | — | `nkf` |
@@ -148,7 +147,7 @@ nix run home-manager -- switch --flake .#mac   # または .#linux
 - **Zed CLI**: macOS では `zed` が PATH に無いため、`z` / `za` エイリアスを `Zed.app` 同梱 CLI の絶対パスに割り当て。
 - **Raycast Script Command**（`modules/raycast.nix`）: `~/.config/raycast/scripts` に Focus Mac Window / Focus Win Window を配置。ウィンドウタイトル（`modules/zsh.nix` が出す " Mac" / "󰖳 Win"）で Ghostty のウィンドウを探し、ホットキー一発で前面に出す。Ghostty 自身の AppleScript 辞書（`activate window`）を使うので補助アクセスは不要。ディレクトリの登録と Raycast → Ghostty の Automation 許可は手動（MANUAL.md）。 同じ場所に hitoka-benq / hitoka-dell も配置。フルスクリーンではないウィンドウを指定したディスプレイへ集めるコマンドで、実体は nix 管理外の [hitoka](https://github.com/i2702/hitoka)。ビルドと補助アクセスの許可は手動（MANUAL.md）。
 
-> `modules/wezterm.nix` は Linux（WSL）でのみ、`modules/ghostty.nix` は Darwin でのみ配置される。
+> `modules/ghostty.nix` は Darwin でのみ配置される。
 
 ---
 
@@ -161,4 +160,4 @@ nix run home-manager -- switch --flake .#mac   # または .#linux
 | `~/.config/git/config.local` | git identity（name / email）。**必須**（無いと activation が失敗） |
 | `~/.zshrc.local` | このマシン専用の zsh 設定 |
 | `~/.config/nvim/init.lua.local` | このマシン専用の Neovim 設定 |
-| `~/.vimrc.local` / `~/.wezterm.local.lua` | 同上（各ツール）。WezTerm は Windows アプリなので `~` は `%USERPROFILE%` |
+| `~/.vimrc.local` | 同上 |

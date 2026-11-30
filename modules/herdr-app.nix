@@ -3,8 +3,7 @@ let
   isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
 
   # 置き場所。Mac は ~/.config/herdr-app。Windows 版は %USERPROFILE%\.config\herdr-app を読み、
-  # WSL 側の ~/.config は見ないため、WSL(= Linux)では Windows のパスへ直接書き出す
-  # (modules/wezterm.nix と同じ理由・同じやり方)。
+  # WSL 側の ~/.config は見ないため、WSL(= Linux)では Windows のパスへ直接書き出す。
   winHome = "/mnt/c/Users/m1205";
   appHome = if isDarwin then "${config.xdg.configHome}/herdr-app" else "${winHome}/.config/herdr-app";
 
@@ -214,7 +213,7 @@ let
     appearance = "dark";
     # 旧 herdr の [theme.custom] accent と同じオレンジ
     colors.accent = "#ffaf00";
-    # ターミナルのフォント。Ghostty(modules/ghostty.nix)/ WezTerm(modules/wezterm.nix)と同じ HackGen Console NF
+    # ターミナルのフォント。Ghostty(modules/ghostty.nix)と同じ HackGen Console NF
     font = "HackGen Console NF";
   } // lib.optionalAttrs isDarwin {
     # Option を常に Alt として送る。既定の "auto" は US / ABC 配列のときだけ Alt 扱いにし、

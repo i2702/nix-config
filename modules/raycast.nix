@@ -105,8 +105,7 @@ let
           )
           rc=$?
 
-          # 切り分け用のログ。成功時は書かない (modules/wezterm.nix の wezterm-focus.log と
-          # 同じ方針で、失敗の切り分けのためだけに残す)。
+          # 切り分け用のログ。成功時は書かない (失敗の切り分けのためだけに残す)。
           #
           # $0 を残すのが肝。nix の生成物は switch のたびに store パスが変わるので、
           # Raycast がディレクトリ走査時に symlink を解決して realpath を握っていると、

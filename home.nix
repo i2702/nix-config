@@ -35,7 +35,6 @@
     ./modules/lazygit.nix
     ./modules/mdp.nix
     ./modules/rust.nix
-    ./modules/wezterm.nix
     ./modules/ghostty.nix
     ./modules/zed.nix
     ./modules/claude-code.nix

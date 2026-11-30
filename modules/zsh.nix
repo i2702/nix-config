@@ -91,9 +91,8 @@ let
     text = ''
       url="''${1:?URL を指定してください}"
 
-      # 呼び出し元のシェルが持つ WSL_INTEROP は当てにしない。SSH ログイン(WezTerm の
-      # 既定ドメイン)には WSL_INTEROP が渡らず、下の wsl-interop-refresh が候補の
-      # 先頭を掴むだけなので、デスクトップの無い Session 0 のソケットが入っている。
+      # 呼び出し元のシェルが持つ WSL_INTEROP は当てにしない。SSH ログインには
+      # WSL_INTEROP が渡らず、下の wsl-interop-refresh が候補の先頭を掴むだけなので、デスクトップの無い Session 0 のソケットが入っている。
       # 一般の interop(clip.exe など)はそれで困らないが、GUI はここで選び直さないと
       # 開かない。
       if sock=$(wsl-interop-gui); then
@@ -251,7 +250,7 @@ let
     # デスクトップ環境別(WSL なら cmd.exe /c start)」の順に試す。ところが
     # WSL 内に Linux 版 Chrome が入っていると 2 段目で拾われてしまう
     # (xdg-settings get default-web-browser → com.google.Chrome.desktop)。
-    # SSH ログイン(= WezTerm の既定ドメイン)には WSLg の $DISPLAY が渡らない
+    # SSH ログインには WSLg の $DISPLAY が渡らない
     # ので、その Chrome は "Missing X server or $DISPLAY" で即死する。
     # 呼び出し側は spawn が通った時点で成功と見なすため、エラーも出ずに
     # ブラウザだけ開かないという症状になる(aoao の o キー)。

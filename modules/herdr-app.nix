@@ -180,6 +180,9 @@ let
       # 専用 mod で agents() を絞り込まない理由(Why not): 1 行で足り、ずれるのは並び順を
       # 「Grouped by space」にしたときとピン留めがあるときだけ。該当が無ければ Working の先頭へ移る。
       "alt-a" = "agent.select:1";
+      # Alt-u/i でエージェント一覧を遡る・下る。Alt-j/k はペインの上下移動が使うので、その上の段に置く。
+      "alt-u" = "agent.prev";
+      "alt-i" = "agent.next";
 
       # Alt-s で自動タイル分割(2x2 グリッドへ割っていく)。旧 herdr の split-pane.sh auto を
       # mod(herdr-app/autotile)に移したもの。判定の詳細は同 mod のコメント参照。

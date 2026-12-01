@@ -174,17 +174,14 @@ let
       # Alt-w は確認ダイアログ無しで閉じる(space.close の confirmed を渡すため mod 経由。close-space 参照)
       "alt-w" = "mod.open:close-space";
 
-      # Alt-a / Alt-Shift-a でエージェントを全 space 横断で巡回する。旧 herdr では focus-role.sh で
-      # 自作していたが、herdr-app は agent.next / agent.prev をネイティブに持つ。
-      "alt-a" = "agent.next";
-      "alt-shift-a" = "agent.prev";
-
-      # Alt-g で Done・Needs you(blocked)のエージェントへ一発で飛ぶ。同梱の agents mod は並び順
+      # Alt-a で Done・Needs you(blocked)のエージェントへ一発で飛ぶ。同梱の agents mod は並び順
       # 「Priority」のとき blocked > done > working > idle で並べて setAgentOrder に渡すので、
       # 先頭の選択がそのまま最優先のエージェントになる。
       # 専用 mod で agents() を絞り込まない理由(Why not): 1 行で足り、ずれるのは並び順を
       # 「Grouped by space」にしたときとピン留めがあるときだけ。該当が無ければ Working の先頭へ移る。
-      "alt-g" = "agent.select:1";
+      "alt-a" = "agent.select:1";
+      # Alt-Shift-a は一覧を遡る。旧 herdr では focus-role.sh で自作していた巡回の片割れ。
+      "alt-shift-a" = "agent.prev";
 
       # Alt-s で自動タイル分割(2x2 グリッドへ割っていく)。旧 herdr の split-pane.sh auto を
       # mod(herdr-app/autotile)に移したもの。判定の詳細は同 mod のコメント参照。

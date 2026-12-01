@@ -2,6 +2,7 @@
   # Mac でしか使わないモジュール。共通の home.nix ではなくここから import する。
   imports = [
     ../modules/m1ddc.nix
+    ../modules/mitmproxy.nix
     ../modules/raycast.nix
     ../modules/sleep.nix
   ];

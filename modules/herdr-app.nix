@@ -150,10 +150,8 @@ let
   # 旧 herdr の Alt 系(OS 共通)。Mac で Alt を使うには settings の option_as_alt が要る(下記)。
   herdrKeys = {
     global = {
-      # Alt-h/j/k/l でペイン移動
+      # Alt-h/l でペインを左右へ移動する。Alt-j/k はエージェント一覧の上下移動に充てる(下記)
       "alt-h" = "pane.go:left";
-      "alt-j" = "pane.go:down";
-      "alt-k" = "pane.go:up";
       "alt-l" = "pane.go:right";
 
       # Alt-q でペインを閉じる。最後のペインで space ごと消えるときも確認ダイアログを出さない
@@ -180,8 +178,10 @@ let
       # 専用 mod で agents() を絞り込まない理由(Why not): 1 行で足り、ずれるのは並び順を
       # 「Grouped by space」にしたときとピン留めがあるときだけ。該当が無ければ Working の先頭へ移る。
       "alt-a" = "agent.select:1";
-      # Alt-Shift-a は一覧を遡る。旧 herdr では focus-role.sh で自作していた巡回の片割れ。
-      "alt-shift-a" = "agent.prev";
+      # Alt-j/k でエージェント一覧を下る・遡る。ペインの上下移動より使う頻度が高いので vim の上下を譲る。
+      # ペインの上下は Mac なら Cmd-Alt-↑/↓ で残る。
+      "alt-j" = "agent.next";
+      "alt-k" = "agent.prev";
 
       # Alt-s で自動タイル分割(2x2 グリッドへ割っていく)。旧 herdr の split-pane.sh auto を
       # mod(herdr-app/autotile)に移したもの。判定の詳細は同 mod のコメント参照。

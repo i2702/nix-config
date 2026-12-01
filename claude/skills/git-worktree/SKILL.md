@@ -25,6 +25,7 @@ gwq add {ブランチ名}                # -b を付けない。既存ブラン�
 - `gwq add -b {ブランチ名}` は、カレントディレクトリのワークツリーの HEAD から新しいブランチを作る。どこで実行したかに結果が依存するため使わない。
 - 作成後は `git -C "$(gwq get {ブランチ名})" log --oneline -1` で派生元のコミットになっているか確認する。
 - サブブランチは親ブランチを派生元にする (ex. `git branch docs/foo/sub/fix/bar docs/foo/main`)。
+- herdr の端末内 (`$HC_TERMINAL_ID` が空でない) で作業用のワークツリーを作ったら、続けて [[herdr-worktree-handoff]] でセッションをそのワークツリーのスペースへ移す。
 
 ブランチ名はグローバル CLAUDE.md「作業分割の手順」に従う。
 

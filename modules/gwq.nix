@@ -144,8 +144,9 @@ in
     }
 
     # dw [-f] [ブランチ名]: ワークツリーをブランチごと消す。ブランチ名を省くと今いるワークツリー。
-    # 未コミットの変更も未マージのコミットも捨てる(worktree remove --force + branch -D)。
-    # 命名ルール([種別]/...)のブランチは作業の本体なので、-f を付けたときだけ消す。
+    # ワークツリーが無いブランチは、ブランチだけ消す。
+    # -f なしは git worktree remove / git branch -d と同じ条件・同じエラーで止まる
+    # (未コミットの変更・ロック中・未マージ)。-f ありはそれらを問わず捨てて消す。
     dw() {
       local force=0
       [[ $1 == -f ]] && { force=1; shift; }
@@ -165,12 +166,8 @@ in
         print -u2 "dw: $branch は消せません"
         return 1
       fi
-      if [[ $branch =~ '^((spike|wip|archive)/)?(feature|bugfix|fix|chore|refactor|docs|test)/' ]] && (( ! force )); then
-        print -u2 "dw: $branch は命名ルールに沿ったブランチです。消すなら dw -f $branch"
-        return 1
-      fi
 
-      local main_wt wt
+      local main_wt wt inside=0
       main_wt="$(__dw_worktree_of)"
       wt="$(__dw_worktree_of "$branch")"
       if [[ -n $wt && $wt == $main_wt ]]; then
@@ -178,28 +175,33 @@ in
         return 1
       fi
 
-      # 消すワークツリーの中にいたら、先にメインのチェックアウトへ出る
-      if [[ -n $wt && ''${PWD:A}/ == ''${wt:A}/* ]]; then
-        builtin cd -- "$main_wt" || return 1
-      fi
+      local -a wt_opts=()
+      local branch_opt=-d
+      # --force を 2 つ重ねるとロック中のワークツリーも消える
+      (( force )) && { wt_opts=(--force --force); branch_opt=-D; }
 
+      if [[ -n $wt && ! -d $wt ]]; then
+        # ディレクトリだけ先に消えている。登録を掃除し、ワークツリーは無いものとして扱う
+        git -C "$main_wt" worktree prune
+        wt=""
+      fi
       # gwq rm -b は使わない。ワークツリー内で実行するとブランチ削除だけ失敗し、しかも終了コードが 0 になる。
       # パターンも部分一致なので、名前の似た別のワークツリーを消しかねない。
       if [[ -n $wt ]]; then
-        git -C "$main_wt" worktree remove --force "$wt" || return 1
+        [[ ''${PWD:A}/ == ''${wt:A}/* ]] && inside=1
+        git -C "$main_wt" worktree remove "''${wt_opts[@]}" "$wt" || return 1
+        # 消したワークツリーの中にいたら、メインのチェックアウトへ出る。
+        # 先に出ると、削除が止まったときに元の場所へ戻れない。
+        (( inside )) && builtin cd -- "$main_wt"
       fi
-      git -C "$main_wt" branch -D -- "$branch" || return 1
+      git -C "$main_wt" branch "$branch_opt" -- "$branch" || return 1
       print -u2 "dw: $branch''${wt:+ と $wt} を削除しました"
     }
 
     _dw() {
-      local main_wt
-      main_wt="$(__dw_worktree_of)"
       local -a branches
-      branches=("''${(@f)$(git worktree list --porcelain 2>/dev/null | awk -v m="$main_wt" '
-        /^worktree / { p = substr($0, 10) }
-        /^branch refs\/heads\// && p != m { print substr($0, 19) }')}")
-      _arguments '-f[命名ルールのブランチも消す]' "1:branch:(''${branches[*]})"
+      branches=("''${(@f)$(git for-each-ref --format='%(refname:short)' refs/heads 2>/dev/null | command grep -Exv 'main|develop')}")
+      _arguments '-f[未コミットの変更・ロック・未マージを問わず捨てて消す]' "1:branch:(''${branches[*]})"
     }
     compdef _dw dw
   '';

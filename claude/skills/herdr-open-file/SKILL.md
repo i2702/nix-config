@@ -17,7 +17,8 @@ python3 -I ~/.claude/skills/herdr-open-file/open.py <ファイル> <エディタ
 - 画像(png・jpg・gif・webp・svg など)は、ペインを作らず `open` で Mac の既定のアプリに開かせる。
   出力は `{"opened_with": "open", "path"}`
 - それ以外は、新しいペインにエディタ(既定は nvim)で開く。出力は `{"split": {"pane", "direction"}, "pane", "terminal"}`。
-  `split` が null なら新しいタブに開いた
+  開く先は、呼んだ端末(`$HC_TERMINAL_ID`)と同じスペース・同じタブ。ユーザーが別のスペースを見ていても、
+  表示中のスペースは切り替えず、フォーカスも動かさない
 
 ## いつ開くか
 
@@ -30,10 +31,13 @@ python3 -I ~/.claude/skills/herdr-open-file/open.py <ファイル> <エディタ
 
 ## 仕組みと注意
 
+- 起点は自分の端末のペイン。`herdr-app status` のフォーカス(表示中のスペース)を起点にすると、
+  ユーザーが別のスペースを見ているときにそちらへ開いてしまう(2026-12-02 に起きた)
 - 分割先は `~/.config/herdr-app/mods/autotile/main.js` の規則を `open.py` で計算し直している。
   autotile の規則を変えたら `open.py` も揃える
   (mod.open では分割後のペインに起動するプログラムを渡せないため、`pane.split` の `argv` を使う)
 - herdr-core が起動するプログラムの PATH には `~/.nix-profile/bin` が無いので、エディタは絶対パスに解決して渡す
-- 4 分割済みで割れるペインが無いときは、新しいタブに開く
+- 4 分割済みで割れるペインが無いときは、自分のペインを右へ割る。`terminal.open` の新しいタブは
+  表示中のスペースに作られるので使わない
 - 開いたペインは閉じない。片付けはユーザーに任せる
 - フックにはしていない(2026-12-02 のユーザー判断)。開き忘れが目立つようならフック化を相談する

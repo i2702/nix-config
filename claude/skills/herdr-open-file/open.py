@@ -2,12 +2,16 @@
 
 使い方: python3 -I open.py <file> [<editor>]   (editor の既定は nvim)
 
+起点は、このスクリプトを呼んだ端末 ($HC_TERMINAL_ID) のペインとそのタブにする。表示中のスペースの
+フォーカスを起点にしない理由: ユーザーが別のスペースを見ていると、そちらに開いてしまうため。
+$HC_TERMINAL_ID が無い・見つからないときだけ、表示中のフォーカスを起点にする。
+
 分割先の選び方は ~/.config/herdr-app/mods/autotile/main.js の autotile() と同じにする:
-フォーカス中のペインがタブの全幅 (面積比 0.6 超) を占めるなら右へ、全高を占めるなら下へ割る。
+起点のペインがタブの全幅 (面積比 0.6 超) を占めるなら右へ、全高を占めるなら下へ割る。
 どちらでもなければ、全幅か全高を占める他のペインのうち最大のものを割る。
 mod を呼ばずに同じ計算をここで繰り返すのは、mod.open (alt-s と同じ経路) が分割後のペインに
 起動するプログラムを渡せず、空のシェルが開くだけになるため。pane.split は argv を受け取れる。
-どのペインも割れない (4 分割済み) ときは、新しいタブで開く。
+どのペインも割れない (4 分割済み) ときは、起点のペインを右へ割る。
 画像はターミナルの nvim では見られないので、ペインを作らず macOS の open で既定のアプリに開かせる。
 """
 import json
@@ -44,6 +48,28 @@ def block_rects(node, w, h, out):
     return out
 
 
+def find_pane(node, terminal):
+    if node["type"] == "block":
+        return node["id"] if (node.get("content") or {}).get("terminal") == terminal else None
+    for c in node.get("children") or []:
+        hit = find_pane(c, terminal)
+        if hit:
+            return hit
+    return None
+
+
+def find_own_pane(doc, terminal):
+    """自分の端末を表示しているペインと、そのタブを返す。"""
+    if not terminal:
+        return None, None
+    for sp in doc["spaces"]:
+        for t in sp["tabs"]:
+            pane = find_pane(t["root"], terminal)
+            if pane:
+                return t, pane
+    return None, None
+
+
 def direction_of(r):
     if r["w"] > THRESHOLD:
         return "right"
@@ -64,18 +90,21 @@ def main():
     # herdr-core が起動するプログラムの PATH には ~/.nix-profile/bin が無く、名前だけでは nvim が見つからない
     argv = [shutil.which(editor) or editor, path]
 
-    status = run_json(["herdr-app", "status"])
     req = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "doc.get", "params": {"name": "herdr-app"}})
     doc = run_json(["hc", "connect"], stdin=req + "\n", last_line=True)["result"]["value"]
-    tab = next(
-        (t for s in doc["spaces"] if s["id"] == status["space"] for t in s["tabs"] if t["id"] == status["tab"]),
-        None,
-    )
+    tab, origin = find_own_pane(doc, os.environ.get("HC_TERMINAL_ID"))
+    if tab is None:
+        status = run_json(["herdr-app", "status"])
+        origin = status["focused_pane"]
+        tab = next(
+            (t for s in doc["spaces"] if s["id"] == status["space"] for t in s["tabs"] if t["id"] == status["tab"]),
+            None,
+        )
 
     target = None
     if tab:
         rects = [dict(r, dir=direction_of(r)) for r in block_rects(tab["root"], 1, 1, [])]
-        target = next((r for r in rects if r["pane"] == status["focused_pane"] and r["dir"]), None)
+        target = next((r for r in rects if r["pane"] == origin and r["dir"]), None)
         if target is None:
             cands = sorted((r for r in rects if r["dir"]), key=lambda r: r["w"] * r["h"], reverse=True)
             target = cands[0] if cands else None
@@ -83,9 +112,12 @@ def main():
     if target:
         cmd = {"pane": target["pane"], "direction": target["dir"], "argv": argv}
         res = run_json(["herdr-app", "do", "pane.split", json.dumps(cmd)])
+    elif origin:
+        # 4 分割済み。terminal.open の新しいタブは表示中のスペースに作られるので使わず、起点のペインを右へ割る
+        cmd = {"pane": origin, "direction": "right", "argv": argv}
+        res = run_json(["herdr-app", "do", "pane.split", json.dumps(cmd)])
     else:
-        cmd = {"argv": argv, "place": "tab", "folder": os.path.dirname(path)}
-        res = run_json(["herdr-app", "do", "terminal.open", json.dumps(cmd)])
+        sys.exit("開く先のペインが見つからない")
     print(json.dumps({"split": target and {"pane": target["pane"], "direction": target["dir"]}, **res}))
 
 

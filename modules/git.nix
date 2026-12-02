@@ -182,6 +182,8 @@
         quotepath = false;
       };
       init.defaultBranch = "main";
+      pull.rebase = true;
+      rebase.autoStash = true;
       # ローカル固有設定の読み込み(このマシン専用: ~/.config/git/config.local)
       include.path = "~/.config/git/config.local";
 

@@ -21,8 +21,16 @@ let
   # アクセス許可が要り、launchd から起動すると許可ダイアログを出す先が無いため。
   # このスクリプト自体が復帰まで待ち、ターミナルの許可で Bluetooth を戻す。
   #
-  # 復帰は kern.waketime の変化で判定する。sleep 1 の繰り返しで待てるのは、
-  # スリープ中はこのプロセスも止まり、待ち時間がスリープ時間ぶん進まないため。
+  # スリープに入ったことは kern.waketime の変化で判定する。sleep 1 の繰り返しで
+  # 待てるのは、スリープ中はこのプロセスも止まり、待ち時間がスリープ時間ぶん
+  # 進まないため。
+  #
+  # Why not (kern.waketime の変化だけで Bluetooth を戻さない理由): macOS は
+  # スリープ中も15分おきほどで DarkWake (画面を点けない一時復帰) をし、そのときも
+  # kern.waketime は変わってこのプロセスが動く。そこで Bluetooth を戻すと Cornix が
+  # 繋ぎ直して入力を送り、本体が完全に復帰してそのまま朝まで起き続ける。
+  # 画面が使える状態 (pmset -g systemstate に Graphics が出る) になるまで待つ。
+  # その間 Cornix では起こせないので、USB 機器か電源ボタンで起こす。
   mac-sleep = pkgs.writeShellApplication {
     name = "mac-sleep";
     runtimeInputs = [ pkgs.blueutil ];
@@ -38,15 +46,26 @@ let
       [[ $was_on == 1 ]] && blueutil --power 0
       /usr/bin/pmset sleepnow
 
+      slept=0
       for ((i = 0; i < timeout; i++)); do
         sleep 1
-        [[ $(/usr/sbin/sysctl -n kern.waketime) != "$before" ]] && break
+        if [[ $(/usr/sbin/sysctl -n kern.waketime) != "$before" ]]; then
+          slept=1
+          break
+        fi
       done
+
+      if (( slept )); then
+        # DarkWake の間は Graphics が出ない。人が起こして画面が使えるまで待つ。
+        until [[ $(/usr/bin/pmset -g systemstate) == *Graphics* ]]; do
+          sleep 1
+        done
+      fi
 
       if [[ $was_on == 1 ]]; then
         blueutil --power 1
       fi
-      if (( i >= timeout )); then
+      if (( ! slept )); then
         echo "⚠️ スリープしませんでした。Bluetooth は元に戻しました" >&2
         exit 1
       fi

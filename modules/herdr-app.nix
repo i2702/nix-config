@@ -190,6 +190,8 @@ let
 
       # Alt-. で picker(Cmd-P と同じ)。文字入力で tab・space・エージェントを絞り込み Enter で移る。
       "alt-." = "mod.open:picker";
+      # Alt-g でも同じ picker(パレット上の名前は「Go to space or tab…」)。g は go の頭文字。
+      "alt-g" = "mod.open:picker";
     }
     # Alt-1〜9 は旧 herdr と同じく space 選択
     // digitKeys (i: { "alt-${i}" = "space.select:${i}"; });
@@ -200,6 +202,8 @@ let
     terminal = {
       "alt-left" = "mod.open:space-prev";
       "alt-right" = "mod.open:space-next";
+      # Alt-/ で Search Terminal(画面とスクロールバックの全文検索。Cmd-F と同じ find bar)。
+      "alt-/" = "terminal.search";
     };
   };
 

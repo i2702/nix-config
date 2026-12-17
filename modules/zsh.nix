@@ -288,6 +288,7 @@ in
       t = "tmux";
       p = "pnpm";
       c = "claude";
+      v-max = "claude --model fable --effort xhigh";
       lg = "lazygit";
       v = "nvim";
       nv = "nvim";

@@ -1,6 +1,17 @@
 { pkgs, ... }:
 {
-  home.packages = [ pkgs.gh ];
+  # nixos-unstable への反映を待たず、nixpkgs master と同じ版・ハッシュで先取りする。
+  # unstable が追いついたらこの override は消して pkgs.gh に戻す。
+  home.packages = [
+    (pkgs.gh.overrideAttrs (finalAttrs: prev: {
+      version = "2.108.0";
+      src = prev.src.override {
+        tag = "v${finalAttrs.version}";
+        hash = "sha256-exNEKDBYg5YanzjihR2gIEpnSOsw4LndZoSP9aMZumw=";
+      };
+      vendorHash = "sha256-m6SuTNfXLSZvvvwogZZAqsdtcUM79NgnZLjYRVT7fTY=";
+    }))
+  ];
 
   xdg.configFile."gh/config.yml".text = ''
     # The current version of the config schema

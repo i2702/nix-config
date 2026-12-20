@@ -4,3 +4,6 @@ result-*
 
 # Claude Code が claude.ai から自動同期する skill のキャッシュ
 claude/skills/synced/
+
+# スキル削除時に残るゴミ箱
+claude/skills/.trash/

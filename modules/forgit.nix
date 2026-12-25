@@ -33,7 +33,7 @@ let
     { sub = "switch_branch";             alias = "fgsw";    desc = "switch するブランチを選択"; }
     { sub = "checkout_commit";           alias = "fgco";    desc = "checkout するコミットを選択"; }
     { sub = "checkout_tag";              alias = "fgct";    desc = "checkout するタグを選択"; }
-    { sub = "branch_delete";             alias = "fgbd";    desc = "削除するブランチを選択"; }
+    { sub = "branch_delete";             alias = "fgbd";    desc = "削除するブランチを選択 (ワークツリーごと。-f で強制)"; }
     { sub = "revert_commit";             alias = "fgrc";    desc = "revert するコミットを選択"; }
     { sub = "cherry_pick";               alias = "fgcp";    desc = "ブランチを選んで cherry-pick"; }
     { sub = "rebase";                    alias = "fgrb";    desc = "rebase -i の起点コミットを選択"; }
@@ -45,7 +45,7 @@ let
     { sub = "stash_push";                alias = "fgsp";    desc = "stash に積むファイルを選択"; }
     { sub = "worktree";                  alias = "fgwt";    desc = "worktree ブラウザ"; }
     { sub = "worktree_add";              alias = "fgwa";    desc = "worktree を追加"; }
-    { sub = "worktree_delete";           alias = "fgwd";    desc = "削除する worktree を選択"; }
+    { sub = "worktree_delete";           alias = "fgwd";    desc = "削除する worktree を選択 (ブランチごと。-f で強制)"; }
   ];
 
   # プラグインは各エイリアス名を forgit_<サブコマンド> 変数から読む
@@ -71,6 +71,70 @@ in
   programs.zsh.initContent = ''
     ${aliasOverrides}
     source ${forgit}/share/zsh/zsh-forgit/forgit.plugin.zsh
+
+    # fgbd / fgwd は、選んだもののブランチとワークツリーを両方消す。
+    # 本家の関数を同名で上書きし、削除は dw (gwq.nix) に任せる。
+    # FORGIT_*_DELETE_GIT_OPTS で済ませないのは、git branch / git worktree remove への
+    # オプションを足せるだけで、もう片方を消す手段が無いため。
+    # 確認の条件は dw と同じ。本家の fgbd と違い、-f なしでは未マージのブランチを消さない。
+
+    # 標準入力の「パス<TAB>ブランチ<TAB>表示」から選ばせ、選ばれた行を出す
+    __forgit_pick_delete() {
+      fzf --multi --ansi --height=80% --delimiter='\t' --with-nth=3 \
+        --prompt="$1> " --header='Tab: 複数選択 / Enter: ブランチとワークツリーを両方削除' \
+        --bind='ctrl-r:toggle-all,?:toggle-preview' --preview-window=right:60% \
+        --preview='p={1}; b={2}; [ -d "$p" ] && git -c color.status=always -C "$p" status -s; if [ -n "$b" ]; then git log --oneline --color=always -n 200 "refs/heads/$b" --; else git -C "$p" log --oneline --color=always -n 200; fi'
+    }
+
+    # __forgit_delete_both <-f または空> <選ばれた行>
+    __forgit_delete_both() {
+      local line main_wt rc=0
+      local -a fields force=($1)
+      for line in "''${(@f)2}"; do
+        fields=("''${(@ps:\t:)line}")
+        if [[ -n $fields[2] ]]; then
+          dw $force "$fields[2]" || rc=1
+          continue
+        fi
+        # detached HEAD のワークツリーには消すブランチが無い
+        main_wt="''${$(git worktree list --porcelain | head -n 1)#worktree }"
+        if git -C "$main_wt" worktree remove ''${force:+--force} ''${force:+--force} "$fields[1]"; then
+          [[ -d $PWD ]] || builtin cd -- "$main_wt"
+          print -u2 "$fields[1] を削除しました (detached HEAD)"
+        else
+          rc=1
+        fi
+      done
+      return rc
+    }
+
+    forgit::branch::delete() {
+      local force picked
+      [[ $1 == -f ]] && { force=-f; shift; }
+      (( $# )) && { print -u2 "usage: fgbd [-f]"; return 2; }
+      git rev-parse --git-dir >/dev/null || return 1
+      picked="$(git for-each-ref --color=always --sort=-committerdate \
+        --format='%(worktreepath)%09%(refname:lstrip=2)%09%(refname:lstrip=2)  %(color:dim)%(committerdate:relative)%(if)%(worktreepath)%(then)  [worktree]%(end)%(color:reset)' refs/heads |
+        awk -F'\t' '$2 != "main" && $2 != "develop"' | __forgit_pick_delete 'branch')"
+      [[ -n $picked ]] || return 1
+      __forgit_delete_both "$force" "$picked"
+    }
+
+    forgit::worktree::delete() {
+      local force picked
+      [[ $1 == -f ]] && { force=-f; shift; }
+      (( $# )) && { print -u2 "usage: fgwd [-f]"; return 2; }
+      git rev-parse --git-dir >/dev/null || return 1
+      # 先頭のブロックはメインのチェックアウトなので出さない
+      picked="$(git worktree list --porcelain | awk '
+        function flush() { if (n > 1) printf "%s\t%s\t%s%s  \033[2m%s\033[0m\n", p, b, (b == "" ? "(detached)" : b), l, p }
+        /^worktree / { flush(); n++; p = substr($0, 10); b = ""; l = "" }
+        /^branch /   { b = substr($0, 19) }
+        /^locked/    { l = " [locked]" }
+        END          { flush() }' | __forgit_pick_delete 'worktree')"
+      [[ -n $picked ]] || return 1
+      __forgit_delete_both "$force" "$picked"
+    }
 
     # コマンド位置の補完 (fg<TAB>) に forgit のコマンド表を出す。
     #

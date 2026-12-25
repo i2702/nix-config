@@ -102,7 +102,7 @@ nix run home-manager -- switch --flake .#mac   # または .#linux
 | --- | --- |
 | Git | 多数のエイリアス、[delta](https://github.com/dandavison/delta) で差分表示、identity は `config.local` から include |
 | lazygit | 日本語 UI、delta 連携、独自 customCommands（push / fetch --prune） |
-| [forgit](https://github.com/wfxr/forgit) | fzf で git 操作をインタラクティブに。エイリアスは `fg` プレフィクス（`fga` / `fgd` / `fglo` / `fgco` など）。`fg<TAB>` で説明付きのコマンド一覧が出る |
+| [forgit](https://github.com/wfxr/forgit) | fzf で git 操作をインタラクティブに。エイリアスは `fg` プレフィクス（`fga` / `fgd` / `fglo` / `fgco` など）。`fg<TAB>` で説明付きのコマンド一覧が出る。`fgbd` / `fgwd` はブランチとワークツリーを両方消す（未マージ・未コミットの変更があれば止まる。`-f` で強制） |
 | GitHub CLI (`gh`) | HTTPS 認証。git の credential helper としても利用 |
 
 ### ターミナルエミュレータ

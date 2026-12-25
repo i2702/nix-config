@@ -145,8 +145,9 @@ in
 
     # dw [-f] [ブランチ名]: ワークツリーをブランチごと消す。ブランチ名を省くと今いるワークツリー。
     # ワークツリーが無いブランチは、ブランチだけ消す。
-    # -f なしは git worktree remove / git branch -d と同じ条件・同じエラーで止まる
+    # -f なしは git worktree remove / git branch -d と同じ条件で止まる
     # (未コミットの変更・ロック中・未マージ)。-f ありはそれらを問わず捨てて消す。
+    # 止まるときは何も消さない。片方だけ消えた状態は作らない。
     dw() {
       local force=0
       [[ $1 == -f ]] && { force=1; shift; }
@@ -185,6 +186,20 @@ in
         git -C "$main_wt" worktree prune
         wt=""
       fi
+
+      # 未マージの判定を git branch -d に任せない。branch -d はワークツリーを消した後にしか
+      # 実行できないので、そこで拒まれるとワークツリーだけ消えてブランチが残る。
+      # 比較先は branch -d と同じく、上流があれば上流、なければメインのチェックアウトの HEAD。
+      if (( ! force )); then
+        local target
+        target="$(git for-each-ref --format='%(upstream)' "refs/heads/$branch")"
+        git rev-parse --verify --quiet "''${target:-HEAD}^{commit}" >/dev/null && [[ -n $target ]] || target=HEAD
+        if ! git -C "$main_wt" merge-base --is-ancestor "refs/heads/$branch" "$target"; then
+          print -u2 "dw: $branch は未マージです (比較先: ''${target#refs/*/})。捨てて消すなら dw -f $branch"
+          return 1
+        fi
+      fi
+
       # gwq rm -b は使わない。ワークツリー内で実行するとブランチ削除だけ失敗し、しかも終了コードが 0 になる。
       # パターンも部分一致なので、名前の似た別のワークツリーを消しかねない。
       if [[ -n $wt ]]; then

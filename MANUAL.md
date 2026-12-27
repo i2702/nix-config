@@ -211,6 +211,31 @@ Get-ScheduledTaskInfo -TaskName 'WSL-KeepAlive'   # NextRunTime が空なら繰�
 
 ---
 
+## WSL の操作中は Windows をスリープさせない
+
+`modules/wsl-keep-awake.nix` が端末への入力と Claude Code の会話ログを調べ、5分以内に
+動きがあれば Windows へスリープ抑止を要求する。操作をやめると、抑止が解けてから
+Windows 側の待ち時間が過ぎたところでスリープする。
+
+待ち時間は Windows 側の設定なので手で入れる (AC 電源時 30分)。
+
+```powershell
+powercfg /change standby-timeout-ac 30
+```
+
+### 切り分け
+
+```bash
+wsl-keep-awake --check                       # 今が操作中と判定されるか
+journalctl --user -u wsl-keep-awake -n 20    # 判定の履歴
+```
+
+操作中なのに寝るときは、管理者の PowerShell で `powercfg /requests` を実行する。
+`SYSTEM` に `powershell.exe` が出ていれば要求は届いている。寝ないときも同じコマンドで、
+抑止している相手が分かる。
+
+---
+
 ## ディスプレイ切り替えのための WSL_INTEROP アンカー
 
 `disp-win` / `disp-mac`(`modules/controlmymonitor.nix`)を WSL 側から動かすために必要。

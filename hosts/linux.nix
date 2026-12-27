@@ -1,6 +1,7 @@
 {
   imports = [
     ../modules/controlmymonitor.nix
+    ../modules/wsl-keep-awake.nix
   ];
 
   home.username = "m1205062";

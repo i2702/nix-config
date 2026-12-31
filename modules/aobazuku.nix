@@ -17,10 +17,16 @@
     kind = "notifications"
 
     [[columns]]
-    kind = "author"
+    kind = "pinned"          # 公式アプリでピン留めしたフィード/リストがここに展開される
 
     [[columns]]
-    kind = "pinned"          # 公式アプリでピン留めしたフィード/リストがここに展開される
+    kind = "author"          # 自分の投稿
+
+    [[columns]]
+    kind = "likes"
+
+    [[columns]]
+    kind = "bookmarks"
   '';
 
   # config.local.toml が無くても aobazuku の起動時に案内が出るだけなので、git.nix の

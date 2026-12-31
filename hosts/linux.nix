@@ -1,5 +1,6 @@
 {
   imports = [
+    ../modules/cf.nix
     ../modules/controlmymonitor.nix
     ../modules/wsl-keep-awake.nix
   ];

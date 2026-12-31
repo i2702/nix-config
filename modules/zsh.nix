@@ -171,11 +171,6 @@ let
 
   # WSL(Windows側との連携)に依存する部分。Macでは無効化する。
   wslOnly = lib.optionalString pkgs.stdenv.isLinux ''
-    # WSL clipboard (UTF-8 → Shift-JIS変換)
-    clip() {
-        nkf -s | clip.exe
-    }
-
     # 🔍 Mermaidプレビュー: mmp foo.mermaid
     mmp() {
       local input="''${1:?ファイルを指定してください}"
@@ -300,6 +295,7 @@ in
       rg = ''noglob rg-page'';
       rgf = ''noglob rgf-page'';
       hms = hmSwitch;
+      clip = "clipboard";
     } // lib.optionalAttrs pkgs.stdenv.isLinux {
       e = "explorer.exe";
       # WSL から Windows 本体を落とす/再起動する。.exe を付けないと Linux 側の

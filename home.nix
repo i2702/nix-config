@@ -41,6 +41,7 @@
     ./modules/claude-code.nix
     ./modules/aobazuku.nix
     ./modules/owari.nix
+    ./modules/clipboard.nix
   ];
 
   programs.home-manager.enable = true;

@@ -116,7 +116,8 @@ nix run home-manager -- switch --flake .#mac   # または .#linux
 | ripgrep | 高速 grep（Telescope の live_grep でも使用） |
 | bat | `less` の代替ページャ |
 | gcc / GNU Make | Neovim ネイティブプラグインのビルド |
-| nkf | **WSL のみ**。クリップボード連携時の UTF-8 → Shift-JIS 変換 |
+| clipboard | 標準入力かファイルをクリップボードへ入れる自作コマンド（`modules/clipboard.nix`）。Mac / WSL 共通。`clip` でも呼べる |
+| nkf | **WSL のみ**。文字コードの変換 |
 
 ---
 
@@ -129,13 +130,12 @@ nix run home-manager -- switch --flake .#mac   # または .#linux
 | homeConfiguration | `.#mac` | `.#linux` |
 | ユーザー / ホーム | `ayumi` / `/Users/ayumi` | `m1205062` / `/home/m1205062` |
 | ターミナルエミュレータ | Ghostty | —（nix では管理しない） |
-| クリップボード | macOS ネイティブ | `clip.exe` + `nkf`（UTF-8 → Shift-JIS）でラップ |
+| `clipboard` の実体 | `pbcopy` | PowerShell の `Set-Clipboard` |
 | エディタ起動 | `zed` = `Zed.app` 同梱 CLI を直接指定 | `e` = `explorer.exe` |
 | 追加パッケージ | — | `nkf` |
 
 ### WSL 固有の追加設定（`modules/zsh.nix` の `isLinux` 分岐）
 
-- **`clip` 関数**: 標準入力を `nkf -s` で Shift-JIS 変換して `clip.exe` へ渡す。
 - **`mmp` 関数**: Mermaid ファイルを `mmdc` で PNG 化し `explorer.exe` でプレビュー。
 - **`PATH`**: `/snap/bin` を追加。
 - **Claude Code の対処**: `CLAUDE_CODE_SKIP_WINDOWS_PROFILE=1` と `USERPROFILE=/mnt/c/Users/m1205`（powershell.exe の多重起動回避）。

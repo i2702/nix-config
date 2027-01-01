@@ -15,9 +15,12 @@ let
       else
         # Session 0 のクリップボードはデスクトップから見えないので、繋ぎ先を選び直す
         # (modules/zsh.nix の wsl-interop-gui)。
-        if sock=$(wsl-interop-gui); then
-          export WSL_INTEROP="$sock"
+        # 見つからないまま進むと、見えない側へ入れたうえで成功を返してしまう。
+        if ! sock=$(wsl-interop-gui); then
+          echo "デスクトップに繋がる WSL interop がありません。Windows 側でタスク WSL-InteropAnchor が動いているか確認してください。" >&2
+          exit 1
         fi
+        export WSL_INTEROP="$sock"
 
         # Why not (clip.exe を使わない理由): 文字コードを中身から推測するため、UTF-16LE で
         # 渡しても「あ」のような短い日本語が化ける。BOM を付けると貼り付けた先頭に残り、

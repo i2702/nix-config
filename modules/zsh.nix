@@ -113,6 +113,25 @@ let
     '';
   };
 
+  # open [URL|ファイル]。URL は Windows の既定ブラウザ、それ以外は従来どおり xdg-open。
+  #
+  # Ubuntu の /usr/bin/open (= xdg-open) に URL を任せないのは、$DISPLAY があると
+  # $BROWSER より先に xdg の既定ブラウザ(WSL 内の Linux 版 Chrome)を起動するため。
+  # その Chrome が落ちても終了コードは 0 で、ブラウザだけ開かない症状になる。
+  #
+  # alias や zsh 関数にしないのは、スクリプトなど対話シェル以外からも効かせるため。
+  wslOpen = pkgs.writeShellApplication {
+    name = "open";
+    runtimeInputs = [ wslOpenUrl ];
+    text = ''
+      case "''${1:-}" in
+        [Hh][Tt][Tt][Pp]://* | [Hh][Tt][Tt][Pp][Ss]://*) exec wsl-open-url "$1" ;;
+        # 名前だけで呼ぶと PATH 次第で自分に戻り得るので、絶対パスで呼ぶ。
+        *) exec /usr/bin/xdg-open "$@" ;;
+      esac
+    '';
+  };
+
   # ウィンドウタイトルの出し分け。Mac 専用。
   # ローカルで作業している間は " Mac"、Windows 機へ ssh している間は "󰖳 Win" に
   # 変えて、今どちらのマシンを触っているかをタイトルバーだけで判別できるようにする。
@@ -266,6 +285,7 @@ in
     pkgs.nkf
     wslInteropGui
     wslOpenUrl
+    wslOpen
   ];
 
   programs.zsh = {

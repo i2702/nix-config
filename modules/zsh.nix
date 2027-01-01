@@ -113,9 +113,9 @@ let
     '';
   };
 
-  # open [URL|ファイル]。URL は Windows の既定ブラウザ、それ以外は従来どおり xdg-open。
+  # open [URL|ファイル]。URL と html ファイルは Windows の既定アプリ、それ以外は従来どおり xdg-open。
   #
-  # Ubuntu の /usr/bin/open (= xdg-open) に URL を任せないのは、$DISPLAY があると
+  # Ubuntu の /usr/bin/open (= xdg-open) に任せないのは、$DISPLAY があると
   # $BROWSER より先に xdg の既定ブラウザ(WSL 内の Linux 版 Chrome)を起動するため。
   # その Chrome が落ちても終了コードは 0 で、ブラウザだけ開かない症状になる。
   #
@@ -126,6 +126,16 @@ let
     text = ''
       case "''${1:-}" in
         [Hh][Tt][Tt][Pp]://* | [Hh][Tt][Tt][Pp][Ss]://*) exec wsl-open-url "$1" ;;
+        *.[Hh][Tt][Mm] | *.[Hh][Tt][Mm][Ll])
+          # 無いファイルは xdg-open に回し、そのエラー表示と終了コードを使う。
+          if [ -f "$1" ]; then
+            # file:// の URL に組み立てず Windows のパスで渡す。空白・日本語・# ・% を
+            # 含む名前でも、エスケープ無しでそのまま開ける。
+            win_path=$(wslpath -w "$1")
+            exec wsl-open-url "$win_path"
+          fi
+          exec /usr/bin/xdg-open "$@"
+          ;;
         # 名前だけで呼ぶと PATH 次第で自分に戻り得るので、絶対パスで呼ぶ。
         *) exec /usr/bin/xdg-open "$@" ;;
       esac
